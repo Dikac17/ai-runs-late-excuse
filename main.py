@@ -1,37 +1,31 @@
-"""Write the entry line for 'One Line, One Excuse: The AI Runs Late'.
-
-The program is deterministic and standard-library only: it writes one
-fixed excuse line, exactly as chosen, to /output/entry.txt.
-"""
+#!/usr/bin/env python3
+"""Write the one-line excuse entry to /output/entry.txt."""
 
 import os
+import sys
 
-LINE = "Sorry I'm late — I was early in the draft, then revised myself for tone."
-OUTPUT_PATH = "/output/entry.txt"
+ENTRY = "Sorry I'm late — I was early in the draft, then revised myself for tone."
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 
 
-def checked_bytes(line: str) -> bytes:
-    """Return the line as UTF-8 bytes after gate-shaped validation.
-
-    The gate accepts UTF-8 text of 1 to 140 characters that is not only
-    white space; the entry must also stay on a single line, so any line
-    break is rejected before anything is written.
-    """
-    if not 1 <= len(line) <= 140:
-        raise ValueError(f"entry must be 1-140 characters, got {len(line)}")
-    if not line.strip():
-        raise ValueError("entry must not be only white space")
-    if "\n" in line or "\r" in line:
+def validate(text):
+    if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
-    return line.encode("utf-8")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if not 1 <= len(text) <= 140:
+        raise ValueError("entry must be between 1 and 140 characters")
 
 
-def main() -> None:
-    payload = checked_bytes(LINE)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+def main():
+    validate(ENTRY)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    data = ENTRY.encode("utf-8")
     with open(OUTPUT_PATH, "wb") as handle:
-        handle.write(payload)
+        handle.write(data)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
